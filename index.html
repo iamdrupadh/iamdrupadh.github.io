@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#06070a">
+<meta name="description" content="Drupad H. Bench plate: core, thermal record, fabrication bay, watch, voice.">
+<title>Drupad H</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2306070a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23d4b36a' stroke-width='1.4'/%3E%3Ccircle cx='16' cy='16' r='4' fill='none' stroke='%237fd7ff' stroke-width='1.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06070a;
+    --plate: #0c0e12;
+    --ink: #f4efe4;
+    --muted: #b3a78f;
+    --dim: #8a7d66;
+    --line: rgba(212, 179, 106, 0.38);
+    --gold: #d4b36a;
+    --gold-2: #f3e6c4;
+    --arc: #7fd7ff;
+    --hot: #ff5a3c;
+    --display: Rajdhani, "Arial Narrow", sans-serif;
+    --mono: "IBM Plex Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.45;
+    overflow: hidden;
+  }
+  ::selection { background: var(--gold); color: #1a1206; }
+  :focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+  a { color: var(--gold); text-underline-offset: 3px; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .skip { position: absolute; left: 12px; top: -40px; background: var(--gold); color: #1a1206; padding: 8px 12px; z-index: 9; }
+  .skip:focus { top: 8px; }
+
+  .shell {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+    padding: 10px;
+  }
+  .shell::before, .shell::after {
+    content: "";
+    position: absolute;
+    width: 18px; height: 18px;
+    border: 1px solid var(--gold);
+    pointer-events: none;
+  }
+  .shell::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+  .shell::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 2px 18px 0;
+    user-select: none;
+  }
+  .serial { letter-spacing: 0.18em; color: var(--gold); font-size: 10px; }
+  .clock { font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+  .clock b { font-weight: 500; color: var(--gold-2); }
+  .clock span { color: var(--muted); margin-left: 8px; letter-spacing: 0.16em; }
+  .live { color: var(--muted); letter-spacing: 0.14em; }
+  .live i {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--dim); margin-right: 6px; transform: translateY(1px);
+  }
+  .live.on i { background: var(--arc); }
+
+  .name-band { padding: 6px 18px 8px; }
+  .name-slot { width: 100%; overflow: hidden; }
+  #fullName {
+    margin: 0;
+    width: max-content;
+    font-family: var(--display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 0.82;
+    white-space: nowrap;
+    color: var(--gold-2);
+    border-bottom: 1px solid var(--gold);
+  }
+  .dek {
+    margin: 8px 0 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 10px;
+  }
+
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(200px, 0.85fr) minmax(240px, 1.15fr) minmax(320px, 1.55fr) minmax(200px, 0.8fr);
+    grid-template-rows: 1.15fr 1fr;
+    gap: 8px;
+    padding: 0 8px;
+  }
+  .mod {
+    background: var(--plate);
+    border: 1px solid var(--line);
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .hd {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  .idx { color: var(--gold); letter-spacing: 0.08em; }
+  .hd h2 {
+    margin: 0;
+    flex: 1;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .state { color: var(--muted); letter-spacing: 0.14em; text-transform: uppercase; font-size: 10px; }
+  .state.arc { color: var(--arc); }
+  .state.hot { color: var(--hot); }
+  .view { flex: 1; min-height: 0; position: relative; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .chip {
+    position: absolute; top: 8px; left: 10px;
+    letter-spacing: 0.16em; font-size: 10px; color: var(--muted); pointer-events: none;
+  }
+  .foot { padding: 8px 10px 10px; color: var(--muted); border-top: 1px solid var(--line); }
+  .foot strong {
+    display: block; color: var(--ink);
+    font-family: var(--display); font-weight: 700; letter-spacing: 0.06em; font-size: 14px;
+  }
+
+  .core { grid-column: 2; grid-row: 1 / span 2; }
+  .watch { grid-column: 1; grid-row: 1; }
+  .voice { grid-column: 1; grid-row: 2; }
+  .heat { grid-column: 3; grid-row: 1; }
+  .origin { grid-column: 3; grid-row: 2; }
+  .next { grid-column: 4; grid-row: 1; }
+  .room { grid-column: 4; grid-row: 2; }
+
+  .core-read {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .core-read b {
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(28px, 4vw, 54px); letter-spacing: 0.04em; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .core-read span { letter-spacing: 0.22em; color: var(--gold); font-size: 10px; margin-top: 4px; }
+
+  .heat-wrap { height: 100%; display: flex; flex-direction: column; padding: 8px 10px 4px; min-height: 0; }
+  .heat-grid {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-rows: repeat(7, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2px;
+  }
+  .heat-grid i { display: block; background: #16140f; min-width: 0; min-height: 0; }
+  .heat-grid i[data-lv="1"] { background: #4a3b18; }
+  .heat-grid i[data-lv="2"] { background: #8d6b24; }
+  .heat-grid i[data-lv="3"] { background: #d4b36a; }
+  .heat-grid i[data-lv="4"] { background: #f3e6c4; }
+  .years { display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 6px 2px 2px; color: var(--dim); letter-spacing: 0.08em; }
+  .years b { color: var(--gold-2); font-weight: 500; }
+
+  .bay { height: 100%; padding: 12px; position: relative; overflow: hidden; }
+  .bay p { margin: 0 0 10px; color: var(--muted); max-width: 24ch; }
+  .ghost {
+    height: 10px; margin-top: 10px;
+    background: repeating-linear-gradient(90deg, #1a1814 0 8px, #2a2418 8px 9px);
+    position: relative; overflow: hidden;
+  }
+  .ghost::after {
+    content: "";
+    position: absolute; top: 0; bottom: 0; width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(127, 215, 255, 0.55), transparent);
+    animation: sweep 1.8s linear infinite;
+  }
+  .ghost:nth-child(3)::after { animation-delay: -0.4s; }
+  .ghost:nth-child(4)::after { animation-delay: -0.9s; }
+  .scanline {
+    position: absolute; left: 0; right: 0; height: 2px; background: var(--arc);
+    animation: drop 2.2s linear infinite; pointer-events: none;
+  }
+  @keyframes sweep { from { left: -40%; } to { left: 110%; } }
+  @keyframes drop { from { top: 0; opacity: 0.9; } to { top: 100%; opacity: 0.15; } }
+
+  .repos { height: 100%; overflow: auto; }
+  .repo { display: block; padding: 10px 12px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .repo:hover { background: #14171c; }
+  .repo .rn { font-family: var(--display); font-weight: 700; letter-spacing: 0.04em; font-size: 16px; color: var(--ink); }
+  .repo .lang { float: right; color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; font-size: 10px; }
+  .repo p { margin: 4px 0 0; color: var(--muted); }
+
+  .sensors { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; padding: 8px 10px; }
+  .sensors dt { color: var(--dim); letter-spacing: 0.12em; }
+  .sensors dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .arm {
+    width: 100%; min-height: 40px; margin-top: 8px;
+    border: 1px solid var(--line); letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer;
+  }
+  .arm:hover { border-color: var(--gold); color: var(--gold); }
+  .arm.is-on { border-color: var(--hot); color: var(--hot); }
+  .hint { margin: 6px 0 0; color: var(--dim); }
+
+  .bus {
+    height: 28px; margin-top: 8px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    border-top: 1px solid var(--gold);
+    color: var(--gold); letter-spacing: 0.16em; text-transform: uppercase; font-size: 10px;
+    user-select: none;
+  }
+
+  .stage[data-focus] > .mod { display: none; }
+  .stage[data-focus] > .mod.is-on { display: flex; grid-column: 1 / -1; grid-row: 1 / -1; }
+
+  @media (max-width: 980px) {
+    body { overflow: auto; height: auto; }
+    .shell { height: auto; min-height: 100%; }
+    .stage { display: flex; flex-direction: column; }
+    .mod { min-height: 240px; }
+    .core { min-height: 320px; }
+    .stage[data-focus] > .mod { display: none; }
+    .stage[data-focus] > .mod.is-on { display: flex; min-height: 70vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ghost::after, .scanline { animation: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#fullName">Skip to name</a>
+<div class="shell">
+  <header class="top">
+    <div class="serial">DH-01 · BENCH PLATE</div>
+    <div class="clock"><b id="barTime">--:--:--</b><span>IST</span></div>
+    <div class="live" id="linkState"><i id="linkDot"></i>CACHED</div>
+  </header>
+
+  <div class="name-band">
+    <div class="name-slot">
+      <h1 id="fullName">Drupad H</h1>
+    </div>
+    <p class="dek"><span>The room is the interface</span><span>Watch · Voice · Thermal · Fab · Origin</span></p>
+  </div>
+
+  <main class="stage" id="stage">
+    <section class="mod watch" id="watch">
+      <button class="hd" type="button" data-go="watch"><span class="idx">01</span><h2>Watch</h2><span class="state">Standby</span></button>
+      <div class="view">
+        <canvas id="face" aria-label="Face mesh, no patient connected"></canvas>
+        <span class="chip">NO FEED</span>
+      </div>
+      <div class="foot"><strong>MediVigil</strong>Bedside, from the face, without contact. The mesh is the instrument, not a reading. <a href="https://github.com/iamdrupadh/MediVigil">Source</a></div>
+    </section>
+
+    <section class="mod core" id="core">
+      <button class="hd" type="button" data-go="core"><span class="idx">00</span><h2>Core</h2><span class="state arc">Online</span></button>
+      <div class="view">
+        <canvas id="ring" aria-hidden="true"></canvas>
+        <div class="core-read"><b id="coreTime">--:--</b><span>IST CORE</span></div>
+      </div>
+    </section>
+
+    <section class="mod heat" id="heat">
+      <button class="hd" type="button" data-go="heat"><span class="idx">02</span><h2>Thermal</h2><span class="state" id="heatState">Acquiring</span></button>
+      <div class="view">
+        <div class="heat-wrap">
+          <div class="heat-grid" id="heatGrid" role="img" aria-label="Public contribution heat map"></div>
+          <div class="years" id="years"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mod next" id="next">
+      <button class="hd" type="button" data-go="next"><span class="idx">03</span><h2>Fab</h2><span class="state arc">Acquiring</span></button>
+      <div class="view">
+        <div class="bay">
+          <div class="scanline" aria-hidden="true"></div>
+          <p>Not cleared for the plate. This bay stays in cycle until a build exists.</p>
+          <div class="ghost"></div>
+          <div class="ghost"></div>
+          <div class="ghost"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mod voice" id="voice">
+      <button class="hd" type="button" data-go="voice"><span class="idx">04</span><h2>Voice</h2><span class="state" id="voiceState">Idle</span></button>
+      <div class="view">
+        <canvas id="wave" aria-label="Sound trace"></canvas>
+        <span class="chip" id="waveChip">IDLE TRACE</span>
+      </div>
+      <div class="foot">
+        <strong>Hermes Voice</strong>
+        Talks through the speaker already in the room. Arm the mic to draw this one. Audio stays in the browser.
+        <button class="arm" id="arm" type="button">Arm mic</button>
+        <p class="hint" id="armHint"></p>
+      </div>
+    </section>
+
+    <section class="mod origin" id="origin">
+      <button class="hd" type="button" data-go="origin"><span class="idx">05</span><h2>Origin</h2><span class="state" id="originState">Cached</span></button>
+      <div class="view"><div class="repos" id="repos"></div></div>
+    </section>
+
+    <section class="mod room" id="room">
+      <button class="hd" type="button" data-go="room"><span class="idx">06</span><h2>Room</h2><span class="state">This browser</span></button>
+      <div class="view">
+        <dl class="sensors">
+          <dt>VIEW</dt><dd id="sView">—</dd>
+          <dt>CORES</dt><dd id="sCores">—</dd>
+          <dt>BATTERY</dt><dd id="sBat">—</dd>
+          <dt>NET</dt><dd id="sNet">—</dd>
+          <dt>TGT</dt><dd id="sPtr">—</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bus"><span>Bench online</span><span id="tgt">TGT —</span><span>Fab holding</span></footer>
+</div>
+<script>
+(function () {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stage = document.getElementById("stage");
+  const nameEl = document.getElementById("fullName");
+  const slot = document.querySelector(".name-slot");
+  const barTime = document.getElementById("barTime");
+  const coreTime = document.getElementById("coreTime");
+  const faceC = document.getElementById("face");
+  const waveC = document.getElementById("wave");
+  const ringC = document.getElementById("ring");
+
+  function ist(d) {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    }).formatToParts(d);
+    const o = {};
+    parts.forEach(p => { if (p.type !== "literal") o[p.type] = p.value; });
+    return o;
+  }
+  function tick() {
+    const p = ist(new Date());
+    barTime.textContent = p.hour + ":" + p.minute + ":" + p.second;
+    coreTime.textContent = p.hour + ":" + p.minute;
+    return p;
+  }
+
+  function fitName() {
+    const max = slot.clientWidth;
+    if (!max) return;
+    let lo = 28, hi = 180, best = 28;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      nameEl.style.fontSize = mid + "px";
+      if (nameEl.scrollWidth <= max) { best = mid; lo = mid + 1; }
+      else hi = mid - 1;
+    }
+    nameEl.style.fontSize = best + "px";
+    while (nameEl.scrollWidth > max && best > 18) {
+      best -= 1;
+      nameEl.style.fontSize = best + "px";
+    }
+  }
+  fitName();
+  new ResizeObserver(fitName).observe(slot);
+
+  function sizeCanvas(c) {
+    const r = c.getBoundingClientRect();
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.max(1, r.width), h = Math.max(1, r.height);
+    const px = Math.floor(w * dpr), py = Math.floor(h * dpr);
+    if (c.width !== px || c.height !== py) { c.width = px; c.height = py; }
+    const x = c.getContext("2d");
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w, h, x };
+  }
+
+  const COLS = 15, ROWS = 19, nodes = [];
+  for (let gy = 0; gy < ROWS; gy++) {
+    for (let gx = 0; gx < COLS; gx++) {
+      const u = (gx / (COLS - 1)) * 2 - 1;
+      const v = (gy / (ROWS - 1)) * 2 - 1;
+      const taper = 0.78 + 0.2 * Math.cos((v + 0.1) * 1.1);
+      if ((u * u) / (taper * taper) + v * v > 1) continue;
+      nodes.push({ gx, gy, u, v });
+    }
+  }
+  const at = (gx, gy) => nodes.find(n => n.gx === gx && n.gy === gy);
+  const edges = [];
+  nodes.forEach(n => {
+    [[1, 0], [0, 1], [1, 1]].forEach(([dx, dy]) => {
+      const m = at(n.gx + dx, n.gy + dy);
+      if (m) edges.push([n, m]);
+    });
+  });
+
+  function drawFace(t) {
+    const { w, h, x } = sizeCanvas(faceC);
+    x.clearRect(0, 0, w, h);
+    const breath = reduce ? 0 : Math.sin(t / 700) * 0.04;
+    const cx = w * 0.5, cy = h * 0.48;
+    const rx = Math.min(w * 0.42, h * 0.32), ry = Math.min(h * 0.40, w * 0.55);
+    const xy = n => [cx + n.u * rx, cy + (n.v + breath * (1 - Math.abs(n.v))) * ry];
+    x.strokeStyle = "rgba(212,179,106,0.35)";
+    x.lineWidth = 1;
+    x.beginPath();
+    x.ellipse(cx, cy, rx * 1.05, ry * 1.05, 0, 0, Math.PI * 2);
+    x.stroke();
+    x.strokeStyle = "rgba(243,230,196,0.75)";
+    x.beginPath();
+    edges.forEach(([a, b]) => {
+      const A = xy(a), B = xy(b);
+      x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]);
+    });
+    x.stroke();
+    x.strokeStyle = "#d4b36a";
+    x.lineWidth = 1.6;
+    [[-0.32, -0.16], [0.32, -0.16]].forEach(([u, v]) => {
+      const A = xy({ u: u - 0.08, v }), B = xy({ u: u + 0.08, v });
+      x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.stroke();
+    });
+    if (!reduce) {
+      const sy = cy - ry + ((t % 2600) / 2600) * ry * 2;
+      x.strokeStyle = "#7fd7ff";
+      x.beginPath(); x.moveTo(cx - rx, sy); x.lineTo(cx + rx, sy); x.stroke();
+    }
+  }
+
+  let audio = null;
+  function drawWave(t) {
+    const { w, h, x } = sizeCanvas(waveC);
+    x.fillStyle = "rgba(12,14,18,0.72)";
+    x.fillRect(0, 0, w, h);
+    const amp = Math.min(h * 0.22, 48);
+    const mid = h * 0.5;
+    const clamp = y => Math.max(6, Math.min(h - 6, y));
+    x.beginPath();
+    if (audio && audio.analyser) {
+      audio.analyser.getByteTimeDomainData(audio.data);
+      const step = Math.max(1, Math.floor(audio.data.length / Math.max(1, w)));
+      for (let i = 0; i < w; i++) {
+        const v = audio.data[Math.min(audio.data.length - 1, i * step)] / 128 - 1;
+        const y = clamp(mid + v * amp * 1.5);
+        i ? x.lineTo(i, y) : x.moveTo(0, y);
+      }
+      x.strokeStyle = "#ff5a3c";
+    } else {
+      for (let i = 0; i < w; i++) {
+        const y = clamp(mid + Math.sin(i * 0.06 + t / 280) * amp * (0.4 + 0.6 * Math.sin(i * 0.012 + t / 900)));
+        i ? x.lineTo(i, y) : x.moveTo(0, y);
+      }
+      x.strokeStyle = "#d4b36a";
+    }
+    x.lineWidth = 1.5;
+    x.stroke();
+  }
+
+  function drawRing(t) {
+    const { w, h, x } = sizeCanvas(ringC);
+    x.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2;
+    const rad = Math.min(w, h) * 0.38;
+    x.strokeStyle = "rgba(212,179,106,0.45)";
+    x.lineWidth = 1;
+    [1, 0.78, 0.55].forEach(k => {
+      x.beginPath(); x.arc(cx, cy, rad * k, 0, Math.PI * 2); x.stroke();
+    });
+    for (let i = 0; i < 60; i++) {
+      const a = (i / 60) * Math.PI * 2;
+      const inner = rad - (i % 5 === 0 ? 8 : 4);
+      x.strokeStyle = i % 5 === 0 ? "rgba(243,230,196,0.85)" : "rgba(212,179,106,0.35)";
+      x.beginPath();
+      x.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+      x.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+      x.stroke();
+    }
+    const spin = reduce ? 0.4 : t / 1400;
+    x.strokeStyle = "#d4b36a";
+    x.lineWidth = 3;
+    x.beginPath();
+    x.arc(cx, cy, rad * 0.9, spin, spin + 1.1);
+    x.stroke();
+    x.strokeStyle = "#7fd7ff";
+    x.lineWidth = 2;
+    x.beginPath();
+    x.arc(cx, cy, rad * 0.62, -spin * 1.4, -spin * 1.4 + 0.8);
+    x.stroke();
+  }
+
+  function paint(t) {
+    tick();
+    drawFace(t);
+    drawWave(t);
+    drawRing(t);
+  }
+  function loop(t) {
+    paint(typeof t === "number" ? t : performance.now());
+    if (reduce) return;
+    if (document.hidden) setTimeout(() => loop(performance.now()), 180);
+    else requestAnimationFrame(loop);
+  }
+  loop(performance.now());
+  if (reduce) setInterval(() => { tick(); drawRing(performance.now()); }, 1000);
+  addEventListener("resize", () => paint(performance.now()));
+
+  function setFocus(id) {
+    const on = stage.dataset.focus === id;
+    document.querySelectorAll(".mod").forEach(m => m.classList.remove("is-on"));
+    if (on) { delete stage.dataset.focus; return; }
+    stage.dataset.focus = id;
+    document.getElementById(id).classList.add("is-on");
+  }
+  document.querySelectorAll("[data-go]").forEach(el => {
+    el.addEventListener("click", () => setFocus(el.getAttribute("data-go")));
+  });
+  addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      delete stage.dataset.focus;
+      document.querySelectorAll(".mod").forEach(m => m.classList.remove("is-on"));
+    }
+  });
+
+  const FALLBACK = [
+    { name: "MediVigil", description: "Real-time non-contact hospital patient facial monitoring.", html_url: "https://github.com/iamdrupadh/MediVigil", language: "" },
+    { name: "hermes-voice", description: "Talk to a Hermes Agent profile through Home Assistant Assist.", html_url: "https://github.com/iamdrupadh/hermes-voice", language: "" }
+  ];
+  function renderRepos(list, live) {
+    const root = document.getElementById("repos");
+    root.replaceChildren();
+    list.forEach(r => {
+      const a = document.createElement("a");
+      a.className = "repo";
+      a.href = r.html_url;
+      a.rel = "noopener";
+      a.innerHTML = '<span class="lang"></span><div class="rn"></div><p></p>';
+      a.querySelector(".lang").textContent = r.language || "";
+      a.querySelector(".rn").textContent = r.name;
+      a.querySelector("p").textContent = r.description || "";
+      root.appendChild(a);
+    });
+    document.getElementById("originState").textContent = live ? "Live" : "Cached";
+    document.getElementById("linkState").classList.toggle("on", live);
+    document.getElementById("linkState").lastChild.textContent = live ? "LIVE" : "CACHED";
+  }
+  renderRepos(FALLBACK, false);
+  fetch("https://api.github.com/users/iamdrupadh/repos?per_page=20&sort=updated")
+    .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then(rows => {
+      const by = {};
+      rows.forEach(r => { if (!r.fork) by[String(r.name).toLowerCase()] = r; });
+      const list = ["MediVigil", "hermes-voice"].map(name => {
+        const r = by[name.toLowerCase()];
+        const fb = FALLBACK.find(f => f.name.toLowerCase() === name.toLowerCase());
+        return {
+          name: r ? r.name : name,
+          description: (r && r.description) || (fb && fb.description) || "",
+          html_url: (r && r.html_url) || (fb && fb.html_url),
+          language: (r && r.language) || ""
+        };
+      }).filter(r => r.html_url);
+      if (list.length) renderRepos(list, true);
+    })
+    .catch(() => {});
+
+  function ymd(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function paintHeat(contribs, totals) {
+    const map = new Map(contribs.map(d => [d.date, d.count || 0]));
+    const days = [];
+    const end = new Date();
+    for (let i = 370; i >= 0; i--) {
+      const dt = new Date(end);
+      dt.setDate(end.getDate() - i);
+      const key = ymd(dt);
+      days.push({ date: key, count: map.get(key) || 0 });
+    }
+    const max = days.reduce((m, d) => Math.max(m, d.count), 0);
+    const grid = document.getElementById("heatGrid");
+    grid.replaceChildren();
+    days.forEach(d => {
+      const cell = document.createElement("i");
+      const lv = !d.count ? 0 : d.count >= max ? 4 : Math.max(1, Math.ceil((d.count / max) * 3));
+      if (lv) cell.dataset.lv = String(lv);
+      cell.title = d.date + " · " + d.count;
+      grid.appendChild(cell);
+    });
+    const years = document.getElementById("years");
+    years.replaceChildren();
+    Object.keys(totals || {}).sort().forEach(y => {
+      const s = document.createElement("span");
+      s.innerHTML = y + " <b></b>";
+      s.querySelector("b").textContent = String(totals[y]);
+      years.appendChild(s);
+    });
+    const marks = days.reduce((s, d) => s + d.count, 0);
+    document.getElementById("heatState").textContent = marks + " marks";
+  }
+  fetch("https://github-contributions-api.jogruber.de/v4/iamdrupadh")
+    .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then(data => paintHeat(data.contributions || [], data.total || {}))
+    .catch(() => { document.getElementById("heatState").textContent = "No feed"; });
+
+  const arm = document.getElementById("arm");
+  arm.addEventListener("click", async () => {
+    if (audio) {
+      audio.tracks.forEach(t => t.stop());
+      try { await audio.ctx.close(); } catch (e) {}
+      audio = null;
+      arm.classList.remove("is-on");
+      arm.textContent = "Arm mic";
+      document.getElementById("voiceState").textContent = "Idle";
+      document.getElementById("voiceState").classList.remove("hot");
+      document.getElementById("waveChip").textContent = "IDLE TRACE";
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      document.getElementById("armHint").textContent = "This browser will not open a microphone here.";
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      src.connect(analyser);
+      audio = { ctx, analyser, data: new Uint8Array(analyser.fftSize), tracks: stream.getAudioTracks() };
+      arm.classList.add("is-on");
+      arm.textContent = "Disarm";
+      document.getElementById("voiceState").textContent = "Live";
+      document.getElementById("voiceState").classList.add("hot");
+      document.getElementById("waveChip").textContent = "THIS ROOM";
+    } catch (e) {
+      document.getElementById("armHint").textContent = "Mic blocked. Nothing was recorded.";
+    }
+  });
+
+  function sensors() {
+    document.getElementById("sView").textContent = innerWidth + " × " + innerHeight;
+    document.getElementById("sCores").textContent = navigator.hardwareConcurrency ? String(navigator.hardwareConcurrency) : "—";
+    const c = navigator.connection;
+    document.getElementById("sNet").textContent = navigator.onLine ? ((c && c.effectiveType) || "online") : "offline";
+  }
+  sensors();
+  addEventListener("resize", sensors);
+  addEventListener("pointermove", e => {
+    const x = String(Math.round(e.clientX / Math.max(1, innerWidth) * 999)).padStart(3, "0");
+    const y = String(Math.round(e.clientY / Math.max(1, innerHeight) * 999)).padStart(3, "0");
+    document.getElementById("sPtr").textContent = x + "  " + y;
+    document.getElementById("tgt").textContent = "TGT " + x + " " + y;
+  });
+  if (navigator.getBattery) {
+    navigator.getBattery().then(b => {
+      const show = () => {
+        document.getElementById("sBat").textContent = Math.round(b.level * 100) + "%" + (b.charging ? " ↑" : "");
+      };
+      show();
+      b.addEventListener("levelchange", show);
+      b.addEventListener("chargingchange", show);
+    }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
