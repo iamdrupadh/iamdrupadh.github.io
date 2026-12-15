@@ -60,16 +60,13 @@
     position: relative;
   }
   .press {
-    position: absolute;
-    top: 10vh;
-    right: 36px;
-    width: 210px;
+    align-self: flex-end;
+    width: 200px;
+    margin: 0 0 36px;
   }
-  .press canvas { width: 210px; height: 210px; display: block; }
-  .press-read {
-    margin-top: 8px;
-    text-align: center;
-  }
+  .press canvas { width: 200px; height: 200px; display: block; margin-left: auto; }
+  .press-read { margin-top: 10px; text-align: right; }
+  .press-read b, .press-read span { display: block; }
   .press-read b {
     font-family: var(--display);
     font-weight: 400;
@@ -199,7 +196,7 @@
     .split { grid-template-columns: 1fr; }
     .go { justify-self: start; }
     .nav { flex-direction: column; }
-    .press { position: static; width: 160px; height: 160px; margin: 0 0 28px; }
+    .press { align-self: flex-start; width: 160px; margin: 0 0 28px; }
     .press canvas { width: 160px; height: 160px; }
   }
 </style>
