@@ -57,6 +57,33 @@
     flex-direction: column;
     justify-content: flex-end;
     padding: 8vh 28px 56px;
+    position: relative;
+  }
+  .press {
+    position: absolute;
+    top: 10vh;
+    right: 36px;
+    width: 210px;
+  }
+  .press canvas { width: 210px; height: 210px; display: block; }
+  .press-read {
+    margin-top: 8px;
+    text-align: center;
+  }
+  .press-read b {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 28px;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .press-read span {
+    margin-top: 6px;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
   }
   .name-slot { width: 100%; overflow: hidden; }
   h1 {
@@ -111,15 +138,32 @@
     padding-bottom: 4px;
   }
   .questions { list-style: none; margin: 56px 0 0; padding: 0; }
-  .questions li {
+  .questions button {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
     border-top: 1px solid rgba(26, 26, 26, 0.22);
     padding: 20px 0;
+    cursor: pointer;
     font-family: var(--display);
     font-size: clamp(1.35rem, 3vw, 2.15rem);
     letter-spacing: -0.03em;
     line-height: 1.05;
     text-transform: uppercase;
+    color: var(--ink);
   }
+  .questions em {
+    display: none;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-style: normal;
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--red);
+  }
+  .questions button[aria-expanded="true"] em { display: block; }
   .paper-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
   .paper-tools button {
     font: inherit;
@@ -155,7 +199,8 @@
     .split { grid-template-columns: 1fr; }
     .go { justify-self: start; }
     .nav { flex-direction: column; }
-    h1 i { -webkit-text-stroke-width: 1px; }
+    .press { position: static; width: 160px; height: 160px; margin: 0 0 28px; }
+    .press canvas { width: 160px; height: 160px; }
   }
 </style>
 </head>
@@ -171,6 +216,10 @@
 
 <main id="top">
   <div class="hero">
+    <div class="press" aria-label="India Standard Time">
+      <canvas id="dial"></canvas>
+      <div class="press-read"><b id="clock">--:--:--</b><span id="when">—</span></div>
+    </div>
     <div class="name-slot">
       <h1 id="fullName">Drupad <i>H</i></h1>
     </div>
@@ -195,9 +244,9 @@
       <a class="go" href="https://github.com/iamdrupadh/hermes-voice">Source</a>
     </div>
     <ul class="questions">
-      <li>What if the patient is watched without a wire?</li>
-      <li>What if the speaker already in the room is enough?</li>
-      <li>What if the rest stays on the bench until it is real?</li>
+      <li><button type="button" aria-expanded="false">What if the patient is watched without a wire?<em>Then the nurse sees a face, not a lead.</em></button></li>
+      <li><button type="button" aria-expanded="false">What if the speaker already in the room is enough?<em>Then the agent does not need a new box.</em></button></li>
+      <li><button type="button" aria-expanded="false">What if the rest stays on the bench until it is real?<em>Then this page does not invent it.</em></button></li>
     </ul>
   </section>
 
@@ -209,6 +258,7 @@
       <button type="button" id="ink" aria-pressed="true">Ink</button>
       <button type="button" id="red" aria-pressed="false">Red</button>
       <button type="button" id="erase" aria-pressed="false">Erase</button>
+      <button type="button" id="listen" aria-pressed="false">Listen</button>
       <button type="button" id="reset">Clear</button>
     </div>
     <canvas id="sheet" aria-label="Drawing sheet"></canvas>
@@ -238,6 +288,67 @@
   }
   fitName();
   new ResizeObserver(fitName).observe(slot);
+
+  const dial = document.getElementById("dial");
+  const dctx = dial.getContext("2d");
+  const clockEl = document.getElementById("clock");
+  const whenEl = document.getElementById("when");
+  function istParts(d) {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    }).formatToParts(d);
+    const o = {};
+    parts.forEach(p => { if (p.type !== "literal") o[p.type] = p.value; });
+    return o;
+  }
+  function drawDial() {
+    const now = new Date();
+    const p = istParts(now);
+    clockEl.textContent = p.hour + ":" + p.minute + ":" + p.second;
+    whenEl.textContent = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata", weekday: "short", day: "2-digit", month: "short"
+    }).format(now);
+    const r = dial.getBoundingClientRect();
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    dial.width = Math.max(1, Math.floor(r.width * dpr));
+    dial.height = Math.max(1, Math.floor(r.height * dpr));
+    dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = r.width, h = r.height;
+    const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.42;
+    const ang = (n, d) => (n / d) * Math.PI * 2 - Math.PI / 2;
+    const ss = parseInt(p.second, 10);
+    const mm = parseInt(p.minute, 10);
+    const hh = parseInt(p.hour, 10) % 12;
+    dctx.clearRect(0, 0, w, h);
+    dctx.strokeStyle = "rgba(26,26,26,0.35)";
+    dctx.lineWidth = 1;
+    dctx.beginPath();
+    dctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    dctx.stroke();
+    for (let i = 0; i < 60; i++) {
+      const a = ang(i, 60);
+      dctx.strokeStyle = i === ss ? "#c41e3a" : "rgba(26,26,26,0.45)";
+      dctx.beginPath();
+      dctx.moveTo(cx + Math.cos(a) * (rad - (i % 5 ? 4 : 8)), cy + Math.sin(a) * (rad - (i % 5 ? 4 : 8)));
+      dctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+      dctx.stroke();
+    }
+    function hand(a, len, color, width) {
+      dctx.strokeStyle = color;
+      dctx.lineWidth = width;
+      dctx.lineCap = "round";
+      dctx.beginPath();
+      dctx.moveTo(cx, cy);
+      dctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+      dctx.stroke();
+    }
+    hand(ang(hh + mm / 60, 12), rad * 0.45, "#1a1a1a", 2.4);
+    hand(ang(mm + ss / 60, 60), rad * 0.68, "#8a6a2f", 1.6);
+    hand(ang(ss, 60), rad * 0.82, "#c41e3a", 1.2);
+  }
+  drawDial();
+  setInterval(drawDial, 1000);
 
   const sheet = document.getElementById("sheet");
   const ctx = sheet.getContext("2d");
@@ -291,6 +402,58 @@
       document.getElementById(id).setAttribute("aria-pressed", String(id === next));
     });
   }
+  document.querySelectorAll(".questions button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      document.querySelectorAll(".questions button").forEach(b => b.setAttribute("aria-expanded", "false"));
+      btn.setAttribute("aria-expanded", String(!open));
+    });
+  });
+
+  let ear = null;
+  const listenBtn = document.getElementById("listen");
+  function stopEar() {
+    if (!ear) return;
+    ear.tracks.forEach(t => t.stop());
+    try { ear.ctx.close(); } catch (e) {}
+    ear = null;
+    listenBtn.setAttribute("aria-pressed", "false");
+    listenBtn.textContent = "Listen";
+  }
+  function inkRoom() {
+    if (!ear) return;
+    ear.analyser.getByteTimeDomainData(ear.data);
+    const r = sheet.getBoundingClientRect();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.strokeStyle = "#c41e3a";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    const step = Math.max(1, Math.floor(ear.data.length / Math.max(1, r.width)));
+    for (let i = 0; i < r.width; i++) {
+      const v = ear.data[Math.min(ear.data.length - 1, i * step)] / 128 - 1;
+      const y = r.height * 0.5 + v * r.height * 0.28;
+      i ? ctx.lineTo(i, y) : ctx.moveTo(0, y);
+    }
+    ctx.stroke();
+    if (ear) requestAnimationFrame(inkRoom);
+  }
+  listenBtn.addEventListener("click", async () => {
+    if (ear) { stopEar(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      const actx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = actx.createMediaStreamSource(stream);
+      const analyser = actx.createAnalyser();
+      analyser.fftSize = 1024;
+      src.connect(analyser);
+      ear = { ctx: actx, analyser, data: new Uint8Array(analyser.fftSize), tracks: stream.getAudioTracks() };
+      listenBtn.setAttribute("aria-pressed", "true");
+      listenBtn.textContent = "Stop";
+      inkRoom();
+    } catch (e) {}
+  });
+
   document.getElementById("ink").onclick = () => setTool("ink");
   document.getElementById("red").onclick = () => setTool("red");
   document.getElementById("erase").onclick = () => setTool("erase");
